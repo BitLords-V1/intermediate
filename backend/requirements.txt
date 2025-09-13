@@ -1,0 +1,9 @@
+flask
+flask-cors
+onnxruntime
+opencv-python
+numpy
+Pillow
+pyttsx3
+pyaudio
+pyinstaller

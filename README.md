@@ -1,0 +1,109 @@
+# iLumina - Offline Exam Helper for Windows-on-Snapdragon
+
+An AI-powered offline exam assistance app that runs on Qualcomm NPU (QNN Execution Provider) with CPU fallback, designed for Windows-on-Snapdragon devices.
+
+## Features
+
+- **OCR Text Recognition**: Real-time text extraction from webcam using EasyOCR ONNX with NPU acceleration
+- **Speech-to-Text**: Voice commands via Whisper Tiny EN ONNX with NPU acceleration  
+- **Text-to-Speech**: Offline TTS for reading extracted text
+- **Exam-Safe UI**: Fullscreen interface with offline-only operation
+- **NPU Acceleration**: Primary inference on Qualcomm NPU, CPU fallback only
+- **Single Installer**: Complete offline package with one-click installation
+
+## Prerequisites
+
+- Windows-on-Snapdragon device (ARM64)
+- Python 3.9+ (ARM64)
+- Node.js 18+ (ARM64)
+- Qualcomm AI Hub account for precompiled QNN models
+
+## Model Setup
+
+1. Download precompiled ONNX QNN models from [Qualcomm AI Hub](https://aihub.qualcomm.com):
+   - `easyocr_qnn.onnx` - EasyOCR model compiled for QNN
+   - `whisper_tiny_en_qnn.onnx` - Whisper Tiny EN model compiled for QNN
+
+2. Place models in `/models/` directory:
+   ```
+   models/
+   ├── easyocr_qnn.onnx
+   └── whisper_tiny_en_qnn.onnx
+   ```
+
+## Quick Start
+
+### Backend Setup
+```bash
+cd backend
+pip install -r requirements.txt
+python app.py
+```
+
+### Frontend Setup
+```bash
+cd frontend
+npm install
+npm start
+```
+
+### Build for Distribution
+
+#### Backend (PyInstaller)
+```bash
+cd backend
+pyinstaller --onefile --name backend --target-arch arm64 app.py
+```
+
+#### Frontend (Electron Builder)
+```bash
+cd frontend
+npm run build
+```
+
+#### Complete Installer
+```bash
+# Creates iLumina-Setup.exe installer
+npm run dist
+```
+
+## Architecture
+
+- **Backend**: Flask API with ONNX Runtime + QNN Execution Provider
+- **Frontend**: Electron app with webcam and audio capture
+- **Models**: Precompiled ONNX models optimized for Qualcomm NPU
+- **Packaging**: Single MSIX installer for easy deployment
+
+## NPU Configuration
+
+The app is configured to use Qualcomm NPU as the primary inference target:
+
+```python
+providers = ["QNNExecutionProvider"]  # NPU first
+# CPU fallback only if QNN unavailable
+```
+
+## Development
+
+### Backend Endpoints
+- `POST /ocr` - Process webcam image for text extraction
+- `POST /stt` - Convert audio to text using Whisper
+- `POST /command` - Execute voice/text commands
+- `GET /health` - Health check for offline status
+
+### Frontend Features
+- Webcam preview with OCR capture
+- Voice command interface
+- Text display and TTS playback
+- Exam mode indicator
+
+## Troubleshooting
+
+1. **NPU Not Detected**: Ensure QNN drivers are installed
+2. **Models Missing**: Download from Qualcomm AI Hub and place in `/models/`
+3. **Audio Issues**: Check microphone permissions
+4. **Webcam Issues**: Verify camera access permissions
+
+## License
+
+MIT License - See LICENSE file for details
